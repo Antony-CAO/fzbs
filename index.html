@@ -150,7 +150,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hira
 <script>
 var LOGIN_PWD="jnjs";
 function px_auth(){
-  try{if(sessionStorage.getItem("px_auth")==="1"){showApp();return;}}catch(e){}
+  try{if(sessionStorage.getItem("px_auth")==="1"){showApp();initApp();return;}}catch(e){}
   document.getElementById("loginOverlay").style.display="flex";
   document.getElementById("loginPwd").focus();
 }
