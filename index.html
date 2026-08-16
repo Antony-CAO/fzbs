@@ -265,6 +265,11 @@ function initApp(){
             if(correct.indexOf(labels[idx])>=0){o.classList.add("correct");}
             if(idx===oi&&correct.indexOf(labels[idx])<0){o.classList.add("wrong");}
           });
+          // 答错 → 存入错题本
+          if(correct.indexOf(labels[oi])<0){
+            var wkey=m.id+":"+qi;
+            if(wrongSet.indexOf(wkey)<0){wrongSet.push(wkey);saveWrong(wrongSet);}
+          }
           var ansDiv=document.getElementById("qa"+qi);
           if(ansDiv)ansDiv.classList.add("show");
         }else{
@@ -401,8 +406,9 @@ function initApp(){
       if(q.type==="judge"){cmp=ua.map(function(a){return a==="A"?"对":"错";});}
       var isCorrect=cmp.length===correctAns.length&&cmp.every(function(a){return correctAns.indexOf(a)>=0});
       if(isCorrect){score+=pts;correct++;}
-      else{wrong++;wrongList.push({i:i,q:q,ua:ua,ca:correctAns});}
+      else{wrong++;wrongList.push({i:i,q:q,ua:ua,ca:correctAns});var wk=findKey(q);if(wk&&wrongSet.indexOf(wk)<0){wrongSet.push(wk);}}
     });
+    saveWrong(wrongSet);
     // Results
     var pct=Math.round(score/maxScore*100);
     var grade=pct>=85?"优秀":pct>=70?"良好":pct>=60?"合格":"不合格";
@@ -446,6 +452,7 @@ function initApp(){
   function loadWrong(){try{var v=localStorage.getItem(WRONG_KEY);return v?JSON.parse(v):[];}catch(e){return [];}}
   function saveWrong(a){try{localStorage.setItem(WRONG_KEY,JSON.stringify(a));}catch(e){}}
   function allQs(){var arr=[];modules.forEach(function(m){m.questions.forEach(function(q,i){arr.push({key:m.id+":"+i,mid:m.id,q:q});});});return arr;}
+  function findKey(q){for(var mi=0;mi<modules.length;mi++){var mm=modules[mi];for(var i=0;i<mm.questions.length;i++){var mq=mm.questions[i];if(mq.type===q.type&&mq.num===q.num&&mq.q===q.q){return mm.id+":"+i;}}}return null;}
   function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
   var wrongSet=loadWrong();
   var wpMode="practice";
